@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sekda Jabar — Herman Suryatman · Dashboard</title>
+<meta name="description" content="Dashboard pemantauan media Herman Suryatman, Sekda Jawa Barat — berita & YouTube, Mar–Jun 2026.">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --panel2:#f7f8fa; --ink:#1f2937; --muted:#6b7280;
+    --accent:#0d9488; --accent2:#14b8a6; --line:#e5e7eb; --good:#059669; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:30px 24px 52px;background:linear-gradient(135deg,#134e4a 0%,#0f766e 45%,#14b8a6 100%);
+    border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 6px;font-size:26px;letter-spacing:.3px;color:#fff}
+  header .sub{color:#fff;font-size:14px}
+  header .meta{margin-top:10px;font-size:12px;color:#fff;opacity:.92}
+  header .meta b{color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:-30px auto 8px;position:relative;z-index:2}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;
+    box-shadow:0 4px 14px rgba(17,24,39,.06)}
+  .card .n{font-size:24px;font-weight:700;color:var(--ink)}
+  .card .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+  .tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+  .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    padding:9px 18px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{display:none}
+  section.active{display:block}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:14px}
+  .grid.one{grid-template-columns:1fr}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    box-shadow:0 1px 3px rgba(17,24,39,.04)}
+  .panel h3{margin:0 0 4px;font-size:15px}
+  .panel .desc{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .chart{width:100%;height:320px}
+  .chart.tall{height:420px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vthumb{width:92px;height:52px;object-fit:cover;border-radius:6px;display:block}
+  .clist{display:grid;gap:10px}
+  .cmt{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .cmt .top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .cmt .who{color:var(--accent2);font-weight:600}
+  .cmt .likes{color:var(--good);font-weight:700;white-space:nowrap}
+  .cmt .body{font-size:13.5px}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+    padding:2px 10px;font-size:11px;color:var(--muted);margin-left:6px}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:26px 16px 40px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+  @media(max-width:560px){.cards{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🧑‍💼 Sekda Jabar — Herman Suryatman</h1>
+    <div class="sub">Sekretaris Daerah Provinsi Jawa Barat · "tangan kanan" Gubernur Dedi Mulyadi</div>
+    <div class="meta" id="meta">memuat…</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="cards" id="cards"></div>
+
+  <div class="tabs">
+    <div class="tab active" data-t="berita">📰 Berita</div>
+    <div class="tab" data-t="youtube">🎬 YouTube</div>
+    <div class="tab" data-t="topik">🧩 Topik</div>
+    <div class="tab" data-t="tokoh">👥 Tokoh</div>
+    <div class="tab" data-t="vs">⚔️ vs KDM</div>
+  </div>
+
+  <!-- BERITA -->
+  <section id="berita" class="active">
+    <div class="grid">
+      <div class="panel"><h3>Artikel per Bulan</h3>
+        <div class="desc">Volume liputan berita per bulan</div>
+        <div id="hmMonth" class="chart"></div></div>
+      <div class="panel"><h3>Kata Kunci Judul</h3>
+        <div class="desc" id="hmWordsDesc">Frekuensi kata pada judul artikel</div>
+        <div id="hmWords" class="chart"></div></div>
+    </div>
+    <div class="grid one">
+      <div class="panel"><h3>📰 Daftar Artikel Berita</h3>
+        <div class="desc">Klik judul untuk buka artikel</div>
+        <div style="overflow-x:auto"><table id="hmTable"></table></div></div>
+    </div>
+  </section>
+
+  <!-- YOUTUBE -->
+  <section id="youtube">
+    <div class="grid">
+      <div class="panel"><h3>Sentimen Komentar <span class="pill" id="hmSenNet"></span></h3>
+        <div class="desc">Distribusi sentimen komentar penonton (IndoRoBERTa)</div>
+        <div id="hmSenDonut" class="chart"></div></div>
+      <div class="panel"><h3>Kata Kunci Komentar</h3>
+        <div class="desc">Frekuensi kata pada komentar penonton</div>
+        <div id="hmYtWords" class="chart"></div></div>
+    </div>
+    <div class="grid one">
+      <div class="panel"><h3>Upload Video per Bulan</h3>
+        <div class="desc">Jumlah video diunggah per bulan</div>
+        <div id="hmYtMonth" class="chart"></div></div>
+    </div>
+    <div class="grid one">
+      <div class="panel"><h3>Video Terpopuler</h3>
+        <div class="desc">Video dengan views tertinggi</div>
+        <div style="overflow-x:auto"><table id="hmYtTable"></table></div></div>
+    </div>
+    <div class="grid one">
+      <div class="panel"><h3>💬 Komentar Paling Disukai</h3>
+        <div class="desc">Top komentar berdasarkan likes</div>
+        <div class="clist" id="hmYtComments"></div></div>
+    </div>
+  </section>
+
+  <!-- TOPIK -->
+  <section id="topik">
+    <div class="grid one">
+      <div class="panel"><h3>🧩 Topik Komentar (LDA)</h3>
+        <div class="desc" id="hmTopicDesc">Topik laten pada komentar penonton, diberi label kalimat</div>
+        <div id="hmTopic" class="chart tall"></div></div>
+    </div>
+  </section>
+
+  <!-- TOKOH -->
+  <section id="tokoh">
+    <div class="panel" style="margin-bottom:14px;border-left:3px solid var(--accent)">
+      <h3>Tokoh, Organisasi & Lokasi (NER)</h3>
+      <div class="desc">Entitas paling sering disebut bersama Herman (model cahya-bert-id-ner; nama Herman sendiri dikecualikan).</div>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>👤 Tokoh Terkait</h3>
+        <div class="desc">Orang lain yang paling sering disebut</div>
+        <div id="hmNerPer" class="chart tall"></div></div>
+      <div class="panel"><h3>📍 Lokasi</h3>
+        <div class="desc">Tempat paling sering disebut</div>
+        <div id="hmNerLoc" class="chart tall"></div></div>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>🏛️ Organisasi</h3>
+        <div class="desc">Lembaga/organisasi disebut</div>
+        <div id="hmNerOrg" class="chart"></div></div>
+      <div class="panel"><h3>🔗 Pasangan Tokoh Disebut Bersama</h3>
+        <div class="desc">Dua tokoh sering muncul di dokumen yang sama</div>
+        <div class="clist" id="hmNerCo"></div></div>
+    </div>
+  </section>
+
+  <!-- VS KDM -->
+  <section id="vs">
+    <div class="grid">
+      <div class="panel" style="border-top:3px solid #0d9488">
+        <h3>🟢 Herman Suryatman</h3>
+        <div class="desc">Sekda Jabar — birokrat eksekutor</div></div>
+      <div class="panel" style="border-top:3px solid #ea580c">
+        <h3>🟠 Dedi Mulyadi (KDM)</h3>
+        <div class="desc">Gubernur Jawa Barat — figur publik/politik</div></div>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>Volume Liputan</h3>
+        <div class="desc">Skala log — KDM jauh lebih besar; perhatikan rasio</div>
+        <div id="vsVol" class="chart"></div></div>
+      <div class="panel"><h3>Sentimen Komentar (net)</h3>
+        <div class="desc">% positif − % negatif komentar YouTube</div>
+        <div id="vsSen" class="chart"></div></div>
+    </div>
+    <div class="grid one">
+      <div class="panel"><h3>Perbandingan Angka</h3>
+        <div style="overflow-x:auto"><table id="vsTable"></table></div></div>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>🟢 Topik Komentar Herman</h3><div class="clist" id="vsTopH"></div></div>
+      <div class="panel"><h3>🟠 Topik Komentar KDM</h3><div class="clist" id="vsTopK"></div></div>
+    </div>
+    <div class="grid" id="vsCrossWrap">
+      <div class="panel"><h3>🎯 Cross-Isu (intensitas komentar)</h3>
+        <div class="desc">% komentar publik yang menyinggung tiap isu. Luar = lebih dominan.</div>
+        <div id="vsRadar" class="chart tall"></div></div>
+      <div class="panel"><h3>📈 Tren Temporal (ternormalisasi)</h3>
+        <div class="desc">Volume liputan (berita+video) per bulan, % dari total tiap subjek</div>
+        <div id="vsTemporal" class="chart tall"></div></div>
+    </div>
+    <div class="panel" id="vsInsight" style="border-left:3px solid var(--accent)"></div>
+  </section>
+</div>
+
+<footer>
+  Dashboard Sekda Jabar (Herman Suryatman) · data dari portal berita Indonesia & YouTube Data API ·
+  periode 10 Mar – 10 Jun 2026 ·
+  <a href="https://github.com/rdwnilyas-coder/SekdaJabar-Dashboard">source</a>
+</footer>
+
+<script>
+const TEAL='#0d9488', ORANGE='#ea580c';
+const PAL=['#0d9488','#14b8a6','#0891b2','#f59e0b','#64748b','#5eead4'];
+const AX={axisLine:{lineStyle:{color:'#d1d5db'}},axisLabel:{color:'#6b7280'},splitLine:{lineStyle:{color:'#eef1f4'}}};
+const SEN_COL={pos:'#059669',neu:'#9ca3af',neg:'#dc2626'};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':(''+n);
+const charts=[];
+const baseGrid={left:8,right:18,top:18,bottom:8,containLabel:true};
+const tipAxis={trigger:'axis',axisPointer:{type:'shadow'}};
+function mk(id,opt){const el=document.getElementById(id);if(!el)return;const c=echarts.init(el);c.setOption(opt);charts.push(c);return c;}
+function resizeAll(){charts.forEach(c=>c&&c.resize());}
+window.addEventListener('resize',resizeAll);
+function esc(s){return (s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function line(id,data){mk(id,{grid:baseGrid,tooltip:tipAxis,
+  xAxis:{type:'category',data:data.map(d=>d.date),...AX,axisLabel:{color:'#6b7280',fontSize:10}},yAxis:{type:'value',...AX},
+  series:[{type:'line',smooth:true,symbol:'none',data:data.map(d=>d.value),
+    areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(20,184,166,.45)'},{offset:1,color:'rgba(20,184,166,0)'}])},
+    lineStyle:{color:TEAL,width:2},itemStyle:{color:TEAL}}]});}
+function words(id,data){const d=data.slice(0,16);mk(id,{grid:baseGrid,tooltip:tipAxis,
+  xAxis:{type:'value',...AX},yAxis:{type:'category',inverse:true,data:d.map(x=>x.name),...AX,axisLabel:{color:'#374151'}},
+  series:[{type:'bar',data:d.map((x,i)=>({value:x.value,itemStyle:{color:PAL[i%PAL.length],borderRadius:[0,4,4,0]}})),label:{show:true,position:'right',color:'#6b7280',fontSize:10}}]});}
+function nerBar(id,data,color){const d=(data||[]).slice(0,14);mk(id,{grid:{left:8,right:30,top:10,bottom:8,containLabel:true},tooltip:tipAxis,
+  xAxis:{type:'value',...AX},yAxis:{type:'category',inverse:true,data:d.map(e=>e.name),...AX,axisLabel:{color:'#374151',width:130,overflow:'truncate',fontSize:11}},
+  series:[{type:'bar',data:d.map(e=>e.count),itemStyle:{color,borderRadius:[0,4,4,0]},label:{show:true,position:'right',color:'#6b7280',fontSize:10}}]});}
+
+let HERMAN=null, KDM=null, CROSS=null;
+Promise.all(['herman','kdm_summary','cross_kh'].map(n=>fetch('data/'+n+'.json').then(r=>r.json()).catch(()=>null)))
+.then(([h,kdm,cross])=>{
+  HERMAN=h; KDM=kdm; CROSS=cross;
+  const y=h.youtube||{}, cs=(h.sentiment&&h.sentiment.comments)||{};
+  document.getElementById('meta').innerHTML=`${esc(h.note||'')} · periode <b>${h.date_range}</b>`;
+  document.getElementById('cards').innerHTML=[
+    [h.total,'Artikel'],[h.n_portals,'Portal'],[y.total_videos||0,'Video'],
+    [fmt(y.total_views||0),'Views'],[(y.total_comments||0).toLocaleString('id'),'Komentar'],
+    [(cs.net>=0?'+':'')+(cs.net||0)+'%','Sentimen']
+  ].map(([n,l])=>`<div class="card"><div class="n">${typeof n==='number'?n.toLocaleString('id'):n}</div><div class="l">${l}</div></div>`).join('');
+
+  // BERITA
+  line('hmMonth',h.timeline_month);
+  const bp=(h.by_portal||[]).map(p=>p.name+' '+p.value).join(' · ');
+  document.getElementById('hmWordsDesc').textContent='Frekuensi kata pada judul artikel ('+bp+')';
+  words('hmWords',h.title_words);
+  document.getElementById('hmTable').innerHTML=
+    '<thead><tr><th>Tanggal</th><th>Portal</th><th>Judul</th><th>Reporter</th></tr></thead><tbody>'+
+    h.articles.map(a=>`<tr><td style="white-space:nowrap">${esc(a.tanggal.slice(0,10))}</td><td>${esc(a.portal)}</td>
+      <td><a href="${a.url}" target="_blank">${esc(a.judul)}</a>${a.deskripsi?`<div style="font-size:11px;color:var(--muted)">${esc(a.deskripsi.slice(0,120))}</div>`:''}</td>
+      <td style="white-space:nowrap">${esc(a.reporter||'-')}</td></tr>`).join('')+'</tbody>';
+
+  // YOUTUBE
+  if(cs.pos!==undefined){
+    document.getElementById('hmSenNet').textContent=`net ${cs.net>=0?'+':''}${cs.net}%`;
+    mk('hmSenDonut',{tooltip:{trigger:'item',formatter:p=>`${p.name}: ${p.value} (${p.percent}%)`},legend:{bottom:0,textStyle:{color:'#6b7280'}},
+      series:[{type:'pie',radius:['45%','72%'],center:['50%','45%'],data:[
+        {name:'Positif',value:cs.pos,itemStyle:{color:SEN_COL.pos}},{name:'Netral',value:cs.neu,itemStyle:{color:SEN_COL.neu}},
+        {name:'Negatif',value:cs.neg,itemStyle:{color:SEN_COL.neg}}],label:{color:'#374151',formatter:'{b}\n{d}%',fontSize:11}}]});
+  }
+  words('hmYtWords',y.comment_words||[]);
+  line('hmYtMonth',y.timeline_month||[]);
+  document.getElementById('hmYtTable').innerHTML=
+    '<thead><tr><th></th><th>Judul</th><th>Channel</th><th class="num">Views</th><th class="num">Likes</th></tr></thead><tbody>'+
+    (y.top_videos||[]).map(v=>`<tr><td>${v.thumbnail?`<a href="${v.url}" target="_blank"><img class="vthumb" src="${v.thumbnail}" loading="lazy"></a>`:''}</td>
+      <td><a href="${v.url}" target="_blank">${esc(v.title)}</a></td><td>${esc(v.channel)}</td>
+      <td class="num">${v.views.toLocaleString('id')}</td><td class="num">${v.likes.toLocaleString('id')}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('hmYtComments').innerHTML=(y.top_comments||[]).map(c=>`
+    <div class="cmt"><div class="top"><span class="who">${esc(c.author)}</span><span class="likes">👍 ${c.likes.toLocaleString('id')}</span></div>
+      <div class="body">${esc(c.content)}</div></div>`).join('');
+
+  // TOPIK
+  if(h.topic&&h.topic.topics){
+    document.getElementById('hmTopicDesc').textContent=`${h.topic.topics.length} topik dari ${h.topic.n_docs.toLocaleString('id')} komentar`;
+    const tt=h.topic.topics.slice().sort((a,b)=>a.share-b.share);
+    mk('hmTopic',{grid:{left:8,right:44,top:10,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>`${tt[p[0].dataIndex].label}<br/>${(tt[p[0].dataIndex].share*100).toFixed(0)}% · kata: ${tt[p[0].dataIndex].words.slice(0,5).join(', ')}`},
+      xAxis:{type:'value',axisLabel:{formatter:'{value}%',color:'#6b7280'},...AX},
+      yAxis:{type:'category',data:tt.map(t=>t.label),...AX,axisLabel:{color:'#374151',width:210,overflow:'break',fontSize:11}},
+      series:[{type:'bar',data:tt.map(t=>+(t.share*100).toFixed(0)),itemStyle:{color:TEAL,borderRadius:[0,4,4,0]},label:{show:true,position:'right',formatter:'{c}%',color:'#6b7280',fontSize:10}}]});
+  }
+
+  // TOKOH
+  if(h.ner){
+    nerBar('hmNerPer',h.ner.PER,TEAL);
+    nerBar('hmNerLoc',h.ner.LOC,'#64748b');
+    nerBar('hmNerOrg',h.ner.ORG,'#0891b2');
+    const co=(h.ner.co_person||[]).slice(0,10);
+    document.getElementById('hmNerCo').innerHTML=co.length?co.map(c=>`<div class="cmt"><div class="top"><span class="who">${esc(c.pair[0])} ↔ ${esc(c.pair[1])}</span><span class="likes">${c.count}×</span></div></div>`).join(''):'<div class="desc">—</div>';
+  }
+
+  // VS KDM
+  if(KDM) renderVS();
+  setTimeout(resizeAll,60);
+});
+
+function renderVS(){
+  const y=HERMAN.youtube||{}, hs=(HERMAN.sentiment&&HERMAN.sentiment.comments)||{};
+  const H={art:HERMAN.total, vid:y.total_videos||0, views:y.total_views||0, com:y.total_comments||0, net:(hs.net||0)};
+  const K={art:KDM.news_articles, vid:KDM.yt_videos, views:KDM.yt_views, com:KDM.comments, net:KDM.comment_net};
+  // volume log grouped bar
+  mk('vsVol',{grid:{left:8,right:16,top:30,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>(+v).toLocaleString('id')},
+    legend:{top:0,data:['Herman','KDM'],textStyle:{color:'#6b7280'}},
+    yAxis:{type:'category',data:['Artikel','Video','Komentar','Views'],...AX,axisLabel:{color:'#374151'}},
+    xAxis:{type:'log',...AX,axisLabel:{color:'#6b7280',formatter:v=>fmt(v)}},
+    series:[{name:'Herman',type:'bar',data:[H.art,H.vid,H.com,H.views],itemStyle:{color:TEAL,borderRadius:[0,3,3,0]}},
+            {name:'KDM',type:'bar',data:[K.art,K.vid,K.com,K.views],itemStyle:{color:ORANGE,borderRadius:[0,3,3,0]}}]});
+  // sentiment net
+  mk('vsSen',{grid:{left:8,right:44,top:10,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>v+'%'},
+    yAxis:{type:'category',data:['Herman','KDM'],...AX,axisLabel:{color:'#374151'}},
+    xAxis:{type:'value',axisLabel:{formatter:'{value}%',color:'#6b7280'},...AX},
+    series:[{type:'bar',data:[
+      {value:H.net,itemStyle:{color:H.net>=0?'#059669':'#dc2626',borderRadius:H.net>=0?[0,4,4,0]:[4,0,0,4]}},
+      {value:K.net,itemStyle:{color:K.net>=0?'#059669':'#dc2626',borderRadius:K.net>=0?[0,4,4,0]:[4,0,0,4]}}],
+      label:{show:true,position:'right',formatter:p=>(p.value>0?'+':'')+p.value+'%',color:'#374151',fontSize:12,fontWeight:'bold'}}]});
+  // table
+  const avg=(a,b)=>b?Math.round(a/b):0;
+  const rows=[['Artikel berita',H.art,K.art],['Video YouTube',H.vid,K.vid],['Total views YouTube',H.views,K.views],
+    ['Komentar',H.com,K.com],['Avg views / video',avg(H.views,H.vid),avg(K.views,K.vid)],
+    ['Avg komentar / video',avg(H.com,H.vid),avg(K.com,K.vid)],['Sentimen komentar (net)',H.net+'%',K.net+'%']];
+  document.getElementById('vsTable').innerHTML='<thead><tr><th>Metrik</th><th class="num" style="color:#0d9488">Herman</th><th class="num" style="color:#ea580c">KDM</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${typeof r[1]==='number'?r[1].toLocaleString('id'):r[1]}</td><td class="num">${typeof r[2]==='number'?r[2].toLocaleString('id'):r[2]}</td></tr>`).join('')+'</tbody>';
+  // topics
+  const th=(HERMAN.topic?HERMAN.topic.topics:[]).slice(0,6);
+  document.getElementById('vsTopH').innerHTML=th.map(t=>`<div class="cmt"><div class="top"><span class="who">${esc(t.label)}</span><span class="likes">${(t.share*100).toFixed(0)}%</span></div></div>`).join('');
+  const tk=(KDM.top_topics||[]).slice(0,6);
+  document.getElementById('vsTopK').innerHTML=tk.map(t=>`<div class="cmt"><div class="top"><span class="who">${esc(t.label)}</span><span class="likes" style="color:#ea580c">${(t.share*100).toFixed(0)}%</span></div></div>`).join('');
+  // cross-issue radar + temporal
+  if(CROSS&&CROSS.cross_issue){
+    const ci=CROSS.cross_issue, maxv=Math.max(...ci.map(c=>Math.max(c.kdm,c.herman)))*1.1;
+    mk('vsRadar',{tooltip:{},legend:{top:0,data:['Herman','KDM'],textStyle:{color:'#6b7280'}},
+      radar:{indicator:ci.map(c=>({name:c.issue,max:maxv})),radius:'62%',center:['50%','55%'],axisName:{color:'#374151',fontSize:10},
+        splitLine:{lineStyle:{color:'#e5e7eb'}},splitArea:{areaStyle:{color:['#fff','#fafafa']}},axisLine:{lineStyle:{color:'#e5e7eb'}}},
+      series:[{type:'radar',data:[
+        {value:ci.map(c=>c.herman),name:'Herman',itemStyle:{color:TEAL},areaStyle:{opacity:.15}},
+        {value:ci.map(c=>c.kdm),name:'KDM',itemStyle:{color:ORANGE},areaStyle:{opacity:.12}}]}]});
+    const t=CROSS.temporal, M=t.months, norm=a=>{const s=a.reduce((x,y)=>x+y,0)||1;return a.map(v=>+(v/s*100).toFixed(1));};
+    mk('vsTemporal',{grid:{left:8,right:18,top:30,bottom:8,containLabel:true},tooltip:{trigger:'axis',valueFormatter:v=>v+'%'},legend:{top:0,textStyle:{color:'#6b7280'}},
+      xAxis:{type:'category',data:M,...AX},yAxis:{type:'value',axisLabel:{formatter:'{value}%',color:'#6b7280'},...AX},
+      series:[{name:'Herman',type:'line',smooth:true,data:norm(M.map((_,i)=>t.herman_news[i]+t.herman_video[i])),itemStyle:{color:TEAL},lineStyle:{width:2.5}},
+              {name:'KDM',type:'line',smooth:true,data:norm(M.map((_,i)=>t.kdm_news[i]+t.kdm_video[i])),itemStyle:{color:ORANGE},lineStyle:{width:2.5}}]});
+  } else { document.getElementById('vsCrossWrap').style.display='none'; }
+  const ratioV=H.vid?Math.round(K.vid/H.vid):0, ratioC=H.com?Math.round(K.com/H.com):0;
+  document.getElementById('vsInsight').innerHTML=`<h3>💡 Insight</h3>
+    <div class="desc" style="font-size:13.5px;line-height:1.6;color:var(--ink)">
+    <b>Skala vs sentimen berbanding terbalik.</b> KDM mendominasi volume (~${ratioV}× video, ~${ratioC}× komentar)
+    sebagai figur publik/politik, tapi sentimennya <b style="color:#dc2626">${K.net}%</b> (terpolarisasi).
+    Herman Suryatman jauh lebih kecil volumenya, namun sentimen komentarnya
+    <b style="color:#059669">+${H.net}%</b> — apresiasi tulus tanpa polarisasi politik.<br><br>
+    <b>Keterkaitan erat:</b> NER komentar Herman menempatkan <b>Dedi Mulyadi sebagai tokoh paling sering disebut</b>,
+    dan kata "kdm" muncul di komentar Herman — publik memandang keduanya satu paket ("tangan kanan").<br><br>
+    <b>Pembagian peran isu:</b> Herman lebih lekat dengan isu <b>teknokratis</b> (ekonomi/investasi —
+    bank bjb &amp; Menkeu Purbaya, sampah/zero-waste, birokrasi/ASN). KDM lebih dominan di isu
+    <b>populis-politik</b> (pendidikan/Sekolah Maung, pajak kendaraan, program sosial). Irisan di
+    <b>budaya Sunda &amp; infrastruktur</b> — konsisten dengan pembagian peran Gubernur (visi/politik)
+    vs Sekda (eksekusi/teknis).</div>`;
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); document.getElementById(t.dataset.t).classList.add('active');
+  setTimeout(resizeAll,30);
+});
+</script>
+</body>
+</html>
